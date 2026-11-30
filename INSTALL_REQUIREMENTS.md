@@ -364,7 +364,7 @@ Execute os seguintes comandos.
 Documentação: https://kubernetes.io/docs/reference/kubectl/overview/
 
 ```bash
-VERSION_OPTION_1="1.37.2"
+VERSION_OPTION_1="1.37.3"
 
 mise latest kubectl
 mise install kubectl@$VERSION_OPTION_1

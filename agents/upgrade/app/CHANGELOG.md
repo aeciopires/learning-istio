@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/). The
 version below must always match [VERSION](VERSION).
 
+## [0.5.2] - 2026-11-30
+
+### Changed
+
+- `github.com/spf13/pflag` (indirect dependency of cobra) moves to v1.1.0.
+- Repository pins synced with `docs update --apply`: kubectl 1.37.3, Argo CD
+  3.6.3 and Grafana 13.3.2 (informational) in `configs/versions.env`.
+
 ## [0.5.1] - 2026-11-18
 
 ### Changed
