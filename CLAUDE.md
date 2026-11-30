@@ -148,6 +148,13 @@ Key commands (run from `agents/upgrade/` - the `Makefile` there is the
 single entry point and internally does `go build -C app`/`go test -C
 app`/etc., so you never need to `cd app` yourself):
 
+`make help` (the default goal, so plain `make` too) lists every target by
+section and every overridable variable, read from the `## Description`
+comments: put `## Description` on the line of a new target, `##@ Name` to
+start a section, and `## Description` on the line above an overridable
+`VAR ?= value` (on the same line it would add spaces to the value). Plain
+explanations in the Makefile use a single `#`.
+
 ```bash
 make build && ./bin/istio-upgrade --help   # binary lands in agents/upgrade/bin/
 make build-all                # cross-compile linux/darwin x amd64/arm64 into bin/

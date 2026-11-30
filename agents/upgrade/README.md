@@ -212,6 +212,7 @@ pinados em [mise.toml](../../mise.toml), na raiz do repositório.
 ```bash
 cd agents/upgrade
 
+make help           # lista os alvos (por seção) e as variáveis que podem ser sobrescritas
 make build          # compila para bin/istio-upgrade
 ./bin/istio-upgrade --help
 ./bin/istio-upgrade --version

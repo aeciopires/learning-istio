@@ -7,20 +7,36 @@ GIT_COMMIT     := $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown
 BUILD_DIR      := bin
 DOCKER_IMAGE   := istio-upgrade-cli:$(VERSION)
 REPO_ROOT      := $(abspath ../..)
+## Istio mode used by validate and argocd-render (ambient or sidecar)
 MODE           ?= ambient
+## Extra arguments passed to the CLI by run, analyze, docker-run and jwt-keygen
 ARGS           ?=
 
 .DEFAULT_GOAL := help
+
+# Self-documented help. To show a new target in the help, add a comment
+# starting with "##" on the line of the target ("target: ## Description").
+# "##@ Name" starts a new section. Variables that can be overridden from the
+# command line are documented with a "## Description" line just above the
+# "VAR ?= value" line (a comment on the same line would add spaces to the
+# value). Plain explanations use a single "#".
+##@ General
 
 .PHONY: help
 help: ## Show this help
 	@echo "istio-upgrade CLI - version $(VERSION)"
 	@echo "(Go source lives in $(APP_DIR)/; see README.md for details)"
-	@echo ""
-	@echo "Targets:"
-	@grep -hE '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-24s\033[0m %s\n", $$1, $$2}'
+	@awk 'BEGIN { FS = ":.*## " } \
+		/^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5); next } \
+		/^[a-zA-Z0-9_.-]+:.*## / { printf "  \033[36m%-26s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk '/^## / { desc = substr($$0, 4); next } \
+		/^[A-Z_]+ *[?]=/ && desc != "" { n = split($$0, kv, / *[?]= */); def = (n > 1 && kv[2] != "") ? kv[2] : "empty"; \
+			if (!found++) printf "\n\033[1mVariables (override with make TARGET VAR=value)\033[0m\n"; \
+			printf "  \033[36m%-26s\033[0m %s (default: %s)\n", kv[1], desc, def } \
+		{ desc = "" }' $(MAKEFILE_LIST)
+	@printf "\nUsage: make \033[36mTARGET\033[0m [VAR=value]\n"
 
-## --- Build / test the Go CLI (source in app/) ------------------------------
+##@ Build / test the Go CLI (source in app/)
 
 .PHONY: build
 build: ## Build the istio-upgrade binary for the host OS/arch into bin/
@@ -30,10 +46,10 @@ build: ## Build the istio-upgrade binary for the host OS/arch into bin/
 install: ## go install the CLI into $GOBIN/$GOPATH/bin
 	go install -C $(APP_DIR) .
 
-## Cross-compilation: pure Go, no cgo, so linux/darwin x amd64/arm64 all
-## build from any host with no extra toolchain. Docker stays Linux-only on
-## purpose (Docker Desktop on macOS runs Linux containers via a VM - there
-## is no such thing as a "macOS Docker image").
+# Cross-compilation: pure Go, no cgo, so linux/darwin x amd64/arm64 all
+# build from any host with no extra toolchain. Docker stays Linux-only on
+# purpose (Docker Desktop on macOS runs Linux containers via a VM - there
+# is no such thing as a "macOS Docker image").
 .PHONY: build-linux-amd64
 build-linux-amd64: ## Cross-build for Linux amd64 into bin/
 	GOOS=linux GOARCH=amd64 go build -C $(APP_DIR) -ldflags "-X main.gitCommit=$(GIT_COMMIT)" -o ../$(BUILD_DIR)/$(BINARY_NAME)-linux-amd64 .
@@ -82,11 +98,12 @@ coverage: ## Run unit tests with coverage report
 	go test -C $(APP_DIR) ./... -count=1 -coverprofile=coverage.out
 	go -C $(APP_DIR) tool cover -func=coverage.out
 
-## golangci-lint is built from source into bin/ with the Go version of
-## app/go.mod: a prebuilt binary (or a plain `go install`, which follows
-## golangci-lint's own toolchain line) is compiled with whatever Go its
-## release used, and golangci-lint refuses to lint a module that targets a
-## NEWER Go than the one it was built with.
+# golangci-lint is built from source into bin/ with the Go version of
+# app/go.mod: a prebuilt binary (or a plain `go install`, which follows
+# golangci-lint's own toolchain line) is compiled with whatever Go its
+# release used, and golangci-lint refuses to lint a module that targets a
+# NEWER Go than the one it was built with.
+## golangci-lint version built into bin/ by install-lint/lint
 GOLANGCI_LINT_VERSION ?= 2.15.0
 GOLANGCI_LINT         := $(abspath $(BUILD_DIR))/golangci-lint
 GO_VERSION            := $(shell awk '/^go /{print $$2}' $(APP_DIR)/go.mod)
@@ -113,7 +130,7 @@ clean: ## Remove build artifacts
 version: ## Print the CLI version (from app/VERSION)
 	@echo $(VERSION)
 
-## --- Docker (build context is app/) ----------------------------------------
+##@ Docker (build context is app/)
 
 .PHONY: docker-build
 docker-build: ## Build the istio-upgrade-cli Docker image
@@ -123,7 +140,7 @@ docker-build: ## Build the istio-upgrade-cli Docker image
 docker-run: ## Run the Docker image, e.g. `make docker-run ARGS="--help"`
 	docker run --rm $(DOCKER_IMAGE) $(ARGS)
 
-## --- Release note analysis / repo doc sync (the Go CLI) -------------------
+##@ Release note analysis / repo doc sync (the Go CLI)
 
 .PHONY: analyze
 analyze: ## Analyze release notes, e.g. `make analyze ARGS="--from 1.10 --to 1.30"`
@@ -141,18 +158,26 @@ docs-update: ## Dry-run: show what `docs update` would change in the repo
 docs-update-apply: ## Apply `docs update` changes to the repo (writes files)
 	go run -C $(APP_DIR) . docs update --apply --repo-root $(REPO_ROOT)
 
-## --- JWT helper (the Go CLI's "jwt" subcommand; offline) -------------------
-## Mints one token per application for the JWT authorization walkthrough
-## (day7.md). Built on github.com/golang-jwt/jwt. Keys and tokens are for
-## study clusters only; JWT_DIR is git-ignored.
+##@ JWT helper (the Go CLI's "jwt" subcommand; offline)
+# Mints one token per application for the JWT authorization walkthrough
+# (day7.md). Built on github.com/golang-jwt/jwt. Keys and tokens are for
+# study clusters only; JWT_DIR is git-ignored.
 
+## Directory of the RSA key pair and JWKS (git-ignored)
 JWT_DIR      ?= $(REPO_ROOT)/.jwt
+## Key ID ("kid") of the JWKS and of the signed tokens
 JWT_KID      ?= learning-istio
+## Issuer ("iss") of the signed tokens
 JWT_ISSUER   ?= learning-istio@example.com
+## Subject ("sub") of the signed tokens
 JWT_SUBJECT  ?= curl
+## Lifetime of the signed tokens
 JWT_EXPIRES  ?= 1h
+## Extra claims for jwt-sign, e.g. "--claim app=curl --claim-list groups=readers"
 JWT_CLAIMS   ?=
+## Audience ("aud") of the signed tokens (optional)
 JWT_AUDIENCE ?=
+## Token checked by jwt-decode
 TOKEN        ?=
 
 .PHONY: jwt-keygen
@@ -174,8 +199,8 @@ jwt-decode: ## Decode AND verify a token against JWT_DIR's public key, e.g. `mak
 	@test -n "$(TOKEN)" || { echo "usage: make jwt-decode TOKEN=<jwt>"; exit 1; }
 	@go run -C $(APP_DIR) . jwt decode --token $(TOKEN) --public-key $(JWT_DIR)/public.pem
 
-## --- Host tooling (kind/helm/kubectl, via mise) -----------------------------
-## See INSTALL_REQUIREMENTS.md#mise for how to install mise itself.
+##@ Host tooling (kind/helm/kubectl, via mise)
+# See INSTALL_REQUIREMENTS.md#mise for how to install mise itself.
 
 .PHONY: install-tools
 install-tools: ## Install kind/helm/kubectl/istioctl pinned in $(REPO_ROOT)/mise.toml via mise
@@ -191,12 +216,12 @@ install-go: ## Install the Go toolchain pinned in $(REPO_ROOT)/mise.toml via mis
 	@command -v mise >/dev/null 2>&1 || { echo "mise not found on PATH - see INSTALL_REQUIREMENTS.md#mise"; exit 1; }
 	cd $(REPO_ROOT) && mise install go
 
-## --- Cluster lifecycle (kind + MetalLB + Istio + Bookinfo) -----------------
-## NOTE: these targets shell out to scripts/*.sh, NOT the Go CLI - they
-## create real Docker containers and a real Kubernetes cluster.
-## All of them are safe to re-run: each checks whether what it's about to
-## create/install already exists, logs an INFO line either way, and
-## reconciles in place instead of failing - see scripts/lib/common.sh.
+##@ Cluster lifecycle (kind + MetalLB + Istio + Bookinfo)
+# NOTE: these targets shell out to scripts/*.sh, NOT the Go CLI - they
+# create real Docker containers and a real Kubernetes cluster.
+# All of them are safe to re-run: each checks whether what it's about to
+# create/install already exists, logs an INFO line either way, and
+# reconciles in place instead of failing - see scripts/lib/common.sh.
 
 .PHONY: preflight
 preflight: ## Check docker/kind/helm/kubectl/istioctl are installed and reachable
@@ -246,15 +271,15 @@ bootstrap-sidecar: ## Full pipeline: cluster + MetalLB + Istio (sidecar) + Booki
 bootstrap-ambient: ## Full pipeline: cluster + MetalLB + Istio (ambient) + Bookinfo + validate
 	scripts/bootstrap.sh ambient
 
-## --- GitOps alternative: deploy everything through Argo CD -----------------
-## Same components as bootstrap-sidecar/bootstrap-ambient (MetalLB, Gateway
-## API CRDs, Istio, Bookinfo, addons), but installed BY Argo CD from
-## argocd/application.yaml: official charts + the values in argocd/values/.
-## The Helm/kubectl targets above are unchanged - use one flow or the other
-## on a given cluster. Needs an existing cluster (make create-cluster).
-## The values files are read from the LOCAL argocd/values/ directory and
-## embedded in each Application when it is rendered: edit a file and re-run
-## argocd-deploy-* to apply it - no git push involved.
+##@ GitOps alternative: deploy everything through Argo CD
+# Same components as bootstrap-sidecar/bootstrap-ambient (MetalLB, Gateway
+# API CRDs, Istio, Bookinfo, addons), but installed BY Argo CD from
+# argocd/application.yaml: official charts + the values in argocd/values/.
+# The Helm/kubectl targets above are unchanged - use one flow or the other
+# on a given cluster. Needs an existing cluster (make create-cluster).
+# The values files are read from the LOCAL argocd/values/ directory and
+# embedded in each Application when it is rendered: edit a file and re-run
+# argocd-deploy-* to apply it - no git push involved.
 
 .PHONY: argocd-install
 argocd-install: ## Install Argo CD on the cluster (official install manifest, version from configs/versions.env)
