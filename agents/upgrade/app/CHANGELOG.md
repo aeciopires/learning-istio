@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/). The
 version below must always match [VERSION](VERSION).
 
+## [0.5.3] - 2026-12-10
+
+### Changed
+
+- Built with Go 1.27.5 (`go.mod` and the repository's `mise.toml`);
+  `github.com/golang-jwt/jwt/v5` moves to v5.4.0.
+- The final Alpine image of the CLI moves to 3.25.0.
+- `make lint` builds golangci-lint 2.16.0 (`GOLANGCI_LINT_VERSION`).
+- Repository pins updated: Istio/istioctl 1.32.1, Helm 4.3.3, kubectl 1.37.4,
+  Argo CD 3.6.6, Envoy Gateway v1.10.1 (`day6.md`), Grafana 13.4.0 and Kiali
+  2.36.0 (informational) in `configs/versions.env`. They were edited by hand
+  because `docs update --refresh-cache` hit the unauthenticated GitHub API
+  rate limit, and without the refresh the on-disk cache still resolved the
+  previous releases.
+
 ## [0.5.2] - 2026-11-30
 
 ### Changed

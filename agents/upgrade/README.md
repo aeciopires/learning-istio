@@ -196,7 +196,7 @@ sequenceDiagram
 
 # Instalação / build
 
-Pré-requisitos: Go 1.27.4 (a versão da diretiva `go` de
+Pré-requisitos: Go 1.27.5 (a versão da diretiva `go` de
 [app/go.mod](app/go.mod), também pinada em [mise.toml](../../mise.toml) -
 `make install-go` a instala via mise; veja
 [INSTALL_REQUIREMENTS.md#go-opcional](../../INSTALL_REQUIREMENTS.md#go-opcional)). Para a automação de
