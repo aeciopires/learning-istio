@@ -116,7 +116,7 @@ Segundo a [matriz de compatibilidade](https://gateway.envoyproxy.io/news/release
 ```bash
 # Esta versão NÃO é atualizada automaticamente pela CLI agents/upgrade.
 # Consulte a matriz de compatibilidade antes de alterar.
-export ENVOY_GATEWAY_VERSION="v1.10.0"
+export ENVOY_GATEWAY_VERSION="v1.10.1"
 ```
 
 ## Instalando o Envoy Gateway

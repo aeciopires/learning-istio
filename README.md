@@ -42,12 +42,12 @@ As versões dos softwares utilizados foram:
 
 - Docker: 29.10.0
 - Kubernetes (kind): 1.37.0
-- kubectl: 1.37.3
-- Helm: 4.3.2
+- kubectl: 1.37.4
+- Helm: 4.3.3
 - Istio: 1.32
-- istioctl: 1.32.0
-- Go: 1.27.4 (opcional, apenas para compilar a CLI de [agents/upgrade](agents/upgrade))
-- Argo CD: 3.6.3 (opcional, deploy via GitOps - veja [agents/upgrade](agents/upgrade/README.md#deploy-com-argo-cd-gitops))
+- istioctl: 1.32.1
+- Go: 1.27.5 (opcional, apenas para compilar a CLI de [agents/upgrade](agents/upgrade))
+- Argo CD: 3.6.6 (opcional, deploy via GitOps - veja [agents/upgrade](agents/upgrade/README.md#deploy-com-argo-cd-gitops))
 
 # Requisitos para executar o Istio
 
