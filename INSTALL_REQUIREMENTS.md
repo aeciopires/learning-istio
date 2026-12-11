@@ -313,7 +313,7 @@ sudo rm -f /etc/apt/sources.list.d/helm-stable-debian.list
 Documentação: https://helm.sh/docs/
 
 ```bash
-VERSION="4.3.2"
+VERSION="4.3.3"
 
 mise latest helm
 mise install helm@$VERSION
@@ -364,7 +364,7 @@ Execute os seguintes comandos.
 Documentação: https://kubernetes.io/docs/reference/kubectl/overview/
 
 ```bash
-VERSION_OPTION_1="1.37.3"
+VERSION_OPTION_1="1.37.4"
 
 mise latest kubectl
 mise install kubectl@$VERSION_OPTION_1
@@ -396,7 +396,7 @@ inspecionar a configuração efetiva de um proxy Envoy
 Documentação: https://istio.io/latest/docs/reference/commands/istioctl/
 
 ```bash
-VERSION="1.32.0"
+VERSION="1.32.1"
 
 mise latest istioctl
 mise install istioctl@$VERSION
@@ -621,7 +621,7 @@ A versão está pinada em [`mise.toml`](mise.toml) e é a mesma da diretiva
 uma, troque a outra (essa versão **não** é atualizada pela CLI).
 
 ```bash
-GO_VERSION="1.27.4"
+GO_VERSION="1.27.5"
 
 mise latest go
 mise install go@$GO_VERSION

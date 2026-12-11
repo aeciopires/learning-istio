@@ -12,11 +12,11 @@
 
 FROM golang:1.27-alpine AS builder
 
-# go.mod pins the exact toolchain patch (go 1.27.4); the golang:1.27-alpine
+# go.mod pins the exact toolchain patch (go 1.27.5); the golang:1.27-alpine
 # base image ships whatever 1.27.x point release Docker Hub currently
 # publishes (its official images can lag a Go patch release by a bit) and
 # defaults GOTOOLCHAIN=local, which would hard-fail on an older patch
-# instead of fetching 1.27.4 - see https://go.dev/doc/toolchain.
+# instead of fetching 1.27.5 - see https://go.dev/doc/toolchain.
 ENV GOTOOLCHAIN=auto
 
 WORKDIR /src
@@ -32,7 +32,7 @@ RUN GIT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown) && \
       -ldflags "-s -w -X main.gitCommit=${GIT_COMMIT}" \
       -o /out/istio-upgrade .
 
-FROM alpine:3.24.4
+FROM alpine:3.25.0
 
 RUN apk add --no-cache ca-certificates && \
     addgroup -S istio-upgrade && adduser -S istio-upgrade -G istio-upgrade

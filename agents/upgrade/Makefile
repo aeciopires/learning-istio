@@ -104,7 +104,7 @@ coverage: ## Run unit tests with coverage report
 # release used, and golangci-lint refuses to lint a module that targets a
 # NEWER Go than the one it was built with.
 ## golangci-lint version built into bin/ by install-lint/lint
-GOLANGCI_LINT_VERSION ?= 2.15.0
+GOLANGCI_LINT_VERSION ?= 2.16.0
 GOLANGCI_LINT         := $(abspath $(BUILD_DIR))/golangci-lint
 GO_VERSION            := $(shell awk '/^go /{print $$2}' $(APP_DIR)/go.mod)
 
